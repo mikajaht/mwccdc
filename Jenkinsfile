@@ -32,6 +32,7 @@ pipeline {
                         set -eu
                         export PATH="$JAVA_HOME/bin:$PATH"
                         test_db="rewarding-ci-$BUILD_NUMBER"
+
                         cleanup() {
                             docker rm -f "$test_db" >/dev/null 2>&1 || true
                         }
@@ -68,6 +69,7 @@ pipeline {
                     '''
                 }
             }
+
             post {
                 always {
                     junit allowEmptyResults: true,
@@ -80,7 +82,9 @@ pipeline {
             steps {
                 sh 'docker build -t rewarding-app:$GIT_COMMIT .'
             }
-        }        stage('Deploy') {
+        }
+
+        stage('Deploy') {
             steps {
                 withCredentials([string(
                     credentialsId: 'stadium-db-password',
