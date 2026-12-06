@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stadium Reward Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<main class="container py-5">
+    <h1 class="mb-4">Reward Results</h1>
+    <div th:if="${message}" class="alert alert-success" role="status" th:text="${message}"></div>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <label for="rewardFilter" class="form-label">Search results</label>
+            <input id="rewardFilter" type="search" class="form-control mb-3"
+                   placeholder="Search any column" aria-controls="rewardTable">
+            <div class="table-responsive">
+                <table id="rewardTable" class="table table-striped table-bordered align-middle">
+                    <thead class="table-dark">
+                    <tr>
+                        <th scope="col">First Name</th><th scope="col">Last Name</th>
+                        <th scope="col">Email</th><th scope="col">Phone</th>
+                        <th scope="col">Preferred Stand</th><th scope="col">Seat</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="reward : ${rewards}" data-reward-row>
+                        <td th:text="${reward.firstName}"></td>
+                        <td th:text="${reward.lastName}"></td>
+                        <td th:text="${reward.email}"></td>
+                        <td th:text="${reward.phone}"></td>
+                        <td th:text="${reward.preferredStand}"></td>
+                        <td th:text="${reward.seatNumber}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p th:if="${#lists.isEmpty(rewards)}" class="text-muted">No seats have been awarded yet.</p>
+            <p id="noMatches" class="text-muted" hidden>No matching results.</p>
+            <a th:href="@{/preferences}" class="btn btn-primary">Back to Preferences</a>
+        </div>
+    </div>
+</main>
+<script>
+    const rows = Array.from(document.querySelectorAll("[data-reward-row]"));
+    document.getElementById("rewardFilter").addEventListener("input", event => {
+        const search = event.target.value.trim().toLowerCase();
+        let visible = 0;
+        for (const row of rows) {
+            row.hidden = !row.textContent.toLowerCase().includes(search);
+            if (!row.hidden) visible++;
+        }
+        document.getElementById("noMatches").hidden = rows.length === 0 || visible > 0;
+    });
+</script>
+</body>
+</html>

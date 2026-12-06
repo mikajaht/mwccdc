@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stadium Preference Page</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+<main class="container py-5">
+    <h1 class="mb-4">Stadium Rewarding Application</h1>
+
+    <section class="card shadow-sm mb-4" aria-labelledby="summary-heading">
+        <div class="card-header bg-primary text-white">
+            <h2 id="summary-heading" class="h4 mb-0">Preference Summary</h2>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                    <tr>
+                        <th scope="col">Stand Position</th>
+                        <th scope="col">Number of Available Seats</th>
+                        <th scope="col">Number of Preferred Seats</th>
+                        <th scope="col">Discount Price per Ticket</th>
+                        <th scope="col">Estimated Total Earnings</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="stand : ${summaries}">
+                        <th scope="row" th:text="${stand.position}">East</th>
+                        <td th:text="${stand.availableSeats}">3</td>
+                        <td th:text="${stand.preferredSeats}">0</td>
+                        <td th:text="${'$ ' + #numbers.formatDecimal(
+                            stand.discountPrice, 1, 'COMMA', 2, 'POINT')}">$ 10.00</td>
+                        <td th:text="${'$ ' + #numbers.formatDecimal(
+                            stand.estimatedEarnings, 1, 'COMMA', 2, 'POINT')}">$ 0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="card shadow-sm" aria-labelledby="gathering-heading">
+        <div class="card-header">
+            <h2 id="gathering-heading" class="h4 mb-0">Preference Gathering</h2>
+        </div>
+
+        <div class="card-body">
+            <div th:if="${message}" class="alert alert-success"
+                 role="alert" th:text="${message}"></div>
+            <div th:if="${error}" class="alert alert-danger"
+                 role="alert" th:text="${error}"></div>
+
+            <p class="text-muted">
+                All fields are required. Enter reservation time as
+                <code>yyyy-MM-dd HH:mm:ss.SSS</code>.
+            </p>
+
+            <form action="/preferences/add" method="post">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="firstName" class="form-label">First Name:</label>
+                        <input id="firstName" name="firstName" type="text"
+                               class="form-control" maxlength="100" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="lastName" class="form-label">Last Name:</label>
+                        <input id="lastName" name="lastName" type="text"
+                               class="form-control" maxlength="100" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Email:</label>
+                        <input id="email" name="email" type="email"
+                               class="form-control" maxlength="254" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="phone" class="form-label">Phone Number:</label>
+                        <input id="phone" name="phone" type="tel"
+                               class="form-control" maxlength="30" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="firstOccupation" class="form-label">
+                            First Occupation:
+                        </label>
+                        <select id="firstOccupation" name="firstOccupation"
+                                class="form-select" required>
+                            <option value="">Choose an occupation</option>
+                            <option value="STU">Student</option>
+                            <option value="EDU">Educator</option>
+                            <option value="MLT">Military</option>
+                            <option value="OTH">Others</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="preferredStand" class="form-label">
+                            Preferred Stand Position:
+                        </label>
+                        <select id="preferredStand" name="preferredStand"
+                                class="form-select" required>
+                            <option value="">Choose a stand</option>
+                            <option value="EAST">East</option>
+                            <option value="WEST">West</option>
+                            <option value="SOUTH">South</option>
+                            <option value="NORTH">North</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="reservationTime" class="form-label">
+                            Reservation Time:
+                        </label>
+                        <input id="reservationTime" name="reservationTime"
+                               type="text" class="form-control"
+                               placeholder="2024-04-11 08:00:12.234" required>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Add</button>
+                    </div>
+                </div>
+            </form>
+
+            <form th:action="@{/preferences/reward}" method="post" class="mt-4">
+                <button type="submit" class="btn btn-success">Reward</button>
+                <a th:href="@{/rewards}" class="btn btn-outline-secondary">View Reward Results</a>
+            </form>
+
+            <hr class="my-4">
+
+            <h3 class="h5">Import Preferences from JSON</h3>
+            <p>Select a JSON file, preview its entries, then submit the import.</p>
+
+            <div class="row g-2 align-items-end">
+                <div class="col-md-8">
+                    <label for="importFile" class="form-label">JSON file:</label>
+                    <input id="importFile" type="file" class="form-control"
+                           accept=".json,application/json">
+                </div>
+                <div class="col-md-4 d-flex gap-2 flex-wrap">
+                    <button id="previewButton" type="button" class="btn btn-secondary">
+                        Import
+                    </button>
+                    <button id="appendButton" type="button" class="btn btn-primary">
+                        Import and Append
+                    </button>
+                </div>
+            </div>
+
+            <div id="importMessage" class="mt-3" aria-live="polite"></div>
+
+            <dialog id="previewSection" class="border-0 rounded shadow p-4"
+                    style="width: min(1100px, 95vw); max-height: 85vh;"
+                    aria-labelledby="previewTitle">
+                <h4 id="previewTitle" class="h5">Import Preview</h4>
+                <p id="previewDescription"></p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                        <tr>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Occupation</th>
+                            <th>Stand</th>
+                            <th>Reservation Time</th>
+                        </tr>
+                        </thead>
+                        <tbody id="previewRows"></tbody>
+                    </table>
+                </div>
+
+                <button id="submitImportButton" type="button"
+                        class="btn btn-success">
+                    Submit Import
+                </button>
+                <button id="cancelImportButton" type="button" class="btn btn-secondary">
+                    Cancel
+                </button>
+                <div id="previewError" class="text-danger mt-3" role="alert"></div>
+            </dialog>
+        </div>
+    </section>
+</main>
+
+<script>
+    let importPreferences = [];
+    let importMode = "import";
+    let busy = false;
+
+    const fileInput = document.getElementById("importFile");
+    const previewButton = document.getElementById("previewButton");
+    const appendButton = document.getElementById("appendButton");
+    const submitImportButton = document.getElementById("submitImportButton");
+    const cancelImportButton = document.getElementById("cancelImportButton");
+    const importMessage = document.getElementById("importMessage");
+    const previewSection = document.getElementById("previewSection");
+    const previewRows = document.getElementById("previewRows");
+    const previewError = document.getElementById("previewError");
+
+    function setBusy(value) {
+        busy = value;
+        previewButton.disabled = value;
+        appendButton.disabled = value;
+        submitImportButton.disabled = value;
+        cancelImportButton.disabled = value;
+        fileInput.disabled = value;
+    }
+
+    async function request(path, preferences) {
+        const response = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(preferences)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error((result.errors || ["The request failed. Please try again."]).join(" "));
+        }
+        return result;
+    }
+
+    async function previewImport(mode) {
+        if (busy) return;
+        importPreferences = [];
+        importMessage.textContent = "";
+        previewError.textContent = "";
+        if (!fileInput.files.length) {
+            importMessage.className = "alert alert-warning mt-3";
+            importMessage.textContent = "Choose a JSON file first.";
+            return;
+        }
+        setBusy(true);
+        try {
+            const preferences = JSON.parse(await fileInput.files[0].text());
+            if (!Array.isArray(preferences)) {
+                throw new Error("The JSON file must contain an array of preferences.");
+            }
+            const result = await request("/preferences/" + mode + "/preview", preferences);
+            importMode = mode;
+            importPreferences = result.preferences;
+            previewRows.replaceChildren();
+            for (const preference of importPreferences) {
+                const row = document.createElement("tr");
+                for (const key of ["firstName", "lastName", "email", "phone",
+                                  "firstOccupation", "preferredStand", "reservationTime"]) {
+                    const cell = document.createElement("td");
+                    cell.textContent = preference[key] || "";
+                    row.appendChild(cell);
+                }
+                previewRows.appendChild(row);
+            }
+            const append = mode === "append";
+            document.getElementById("previewTitle").textContent =
+                append ? "Import and Append Preview" : "Import Preview";
+            document.getElementById("previewDescription").textContent =
+                result.count + " preference(s). " + (append
+                    ? "Submit adds these records and keeps existing preferences."
+                    : "Submit replaces all existing preferences with these records.");
+            submitImportButton.textContent = append ? "Submit Append" : "Submit Import";
+            previewSection.showModal();
+        } catch (error) {
+            importMessage.className = "alert alert-danger mt-3";
+            importMessage.textContent = error.message;
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    previewButton.addEventListener("click", () => previewImport("import"));
+    appendButton.addEventListener("click", () => previewImport("append"));
+    cancelImportButton.addEventListener("click", () => previewSection.close());
+    previewSection.addEventListener("cancel", event => {
+        if (busy) event.preventDefault();
+    });
+    submitImportButton.addEventListener("click", async () => {
+        if (busy || !importPreferences.length) return;
+        setBusy(true);
+        previewError.textContent = "";
+        try {
+            const result = await request(
+                "/preferences/" + importMode + "/submit", importPreferences);
+            previewSection.close();
+            alert(result.message);
+            window.location.reload();
+        } catch (error) {
+            previewError.textContent = error.message;
+        } finally {
+            setBusy(false);
+        }
+    });
+</script>
+</body>
+</html>
