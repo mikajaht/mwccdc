@@ -46,8 +46,9 @@ pipeline {
 
                         ready=false
                         for attempt in $(seq 1 60); do
-                            if docker exec "$test_db" pg_isready \
-                                -U rewarding -d stadium_rewarding; then
+                                                        if docker exec "$test_db" psql \
+                                -U rewarding -d stadium_rewarding \
+                                -tAc "SELECT 1" >/dev/null 2>&1; then
                                 ready=true
                                 break
                             fi
