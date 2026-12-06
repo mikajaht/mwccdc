@@ -80,6 +80,38 @@ pipeline {
             steps {
                 sh 'docker build -t rewarding-app:$GIT_COMMIT .'
             }
+        }        stage('Deploy') {
+            steps {
+                withCredentials([string(
+                    credentialsId: 'stadium-db-password',
+                    variable: 'DB_PASSWORD'
+                )]) {
+                    sh '''
+                        set -eu
+                        export APP_IMAGE="rewarding-app:$GIT_COMMIT"
+                        docker compose -p rewarding up -d --no-build
+
+                        ready=false
+                        for attempt in $(seq 1 60); do
+                            if curl -fsS http://localhost:8081/preferences \
+                                -o /dev/null &&
+                               curl -fsS http://localhost:8081/rewards \
+                                -o /dev/null; then
+                                ready=true
+                                break
+                            fi
+                            sleep 2
+                        done
+
+                        if [ "$ready" != true ]; then
+                            docker compose -p rewarding logs --tail=80 app
+                            exit 1
+                        fi
+
+                        docker compose -p rewarding ps
+                    '''
+                }
+            }
         }
     }
 }
